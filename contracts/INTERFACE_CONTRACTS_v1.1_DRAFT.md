@@ -79,20 +79,42 @@ These entries describe the current implementation surface, not a claim that all 
 
 | Method | Route | Current purpose | Contract status |
 |---|---|---|---|
-| GET | /api/v1/health | Service health and inventory summary | Existing; should report database-backed state when DB is configured |
-| GET | /api/v1/beds | Read bed inventory and operational states | Existing |
-| PATCH | /api/v1/beds/{bed_id}/state | Request an operational bed-state transition | Existing route; request schema must not accept client-authoritative actor fields |
-| POST | /api/v1/telemetry/ingest | Legacy telemetry ingestion | Retired from active scope; remove only through a separate implementation PR after approval |
+| GET | /api/v1/health | Service health and inventory summary | Existing; reports database-backed state |
+| POST | /api/v1/auth/token | Exchange credentials for bearer access token | Existing |
+| GET | /api/v1/beds | Read bed inventory and operational states | Existing; department-scoped |
+| PATCH | /api/v1/beds/{bed_id}/state | Request an operational bed-state transition | Existing; actor derived from authenticated user |
+| POST | /api/v1/telemetry/ingest | Legacy telemetry ingestion | Retired; responds 410 |
 
-Final request/response schemas, pagination, error envelope, authentication mechanism, and full endpoint catalog must be documented from the agreed OpenAPI schema before web/mobile integration is treated as stable. Do not infer undocumented fields from this summary.
+The observed login route is /api/v1/auth/token. The legacy v1.0 /api/v1/auth/login path is not the current implementation path. No /auth/me, departments, directory, map/status, patient-flow, KPI, alerts, episode, or forecast route was verified in the inspected app/main.py.
+
+### 6.3 Proposed MVP-1 endpoint scope
+
+The detailed DTOs, examples, query parameters, status semantics, and acceptance gates are maintained in [MVP-1 API Specification v1.1 Draft](MVP1_API_SPECIFICATION_v1.1_DRAFT.md).
+
+| Priority | Method | Proposed path | Status |
+|---|---|---|---|
+| P0 | GET | /api/v1/auth/me | Proposed |
+| P0 | GET | /api/v1/departments | Proposed |
+| P0 | GET | /api/v1/directory/rooms | Proposed |
+| P0 | GET | /api/v1/map/status | Proposed |
+| P1 | GET | /api/v1/patient-flow | Proposed; transfer visibility approval required |
+| P1 | POST | /api/v1/episodes/admit | Proposed; lifecycle/permission approval required |
+| P1 | POST | /api/v1/episodes/{episode_id}/transfer | Proposed; lifecycle/permission approval required |
+| P1 | POST | /api/v1/episodes/{episode_id}/discharge | Proposed; lifecycle/permission approval required |
+
+P0 is the minimum directory/map integration slice. P1 must not be implemented until the episode lifecycle and role-to-action rules are approved. Proposed contracts are not evidence of implemented endpoints.
 
 ## 7. Authentication and authorization
 
 - Protected endpoints require a verified server-side identity.
 - Roles and permissions are enforced by the backend, not merely by hiding UI controls.
 - The client must not choose its role or claim an identity through request-body fields.
-- Current code contains the labels Admin, Bed Manager, Nurse, Doctor, and Viewer. This draft retains them as current MVP vocabulary only; the final permission matrix must be approved before security completion.
-- GP II security work includes JWT hardening, server-derived RBAC, authorization tests, and audit protections.
+- Current code contains ADMIN, BED_MANAGER, NURSE, DOCTOR, and VIEWER role keys. User-facing labels may differ; API values must be normalized and approved.
+- A non-ADMIN user must have a valid assigned department. Missing or invalid assignment fails closed.
+- Cross-department bed access returns 404 to avoid disclosing resource existence; permission failures return 403.
+- Effective permissions in any profile response are computed by the backend from the persisted user role.
+
+The exact transition-specific permission matrix remains an approval gate. Generic beds:write must not be treated as blanket authorization for admission, transfer, discharge, or every possible state transition.
 
 ## 8. Forecasting interface and academic validity
 
@@ -102,7 +124,7 @@ Final request/response schemas, pagination, error envelope, authentication mecha
 - Evaluation comparison: Ridge_Lag24_48_168_Cyclical versus SeasonalNaive_168h.
 - Report MAE and RMSE.
 - MAPE must be null when actual occupancy is zero under the agreed zero-denominator rule; do not emit infinity or a misleading percentage.
-- Forecast outputs include generation time, target time, department, prediction, model identifier, and synthetic-data disclaimer. Exact JSON field names must be frozen in the dedicated forecast schema before integration.
+- Forecast outputs include generation time, target time, department, prediction, model identifier, and synthetic-data disclaimer. Exact JSON field names must be frozen in a dedicated forecast schema before integration.
 
 ### GP II
 
@@ -131,8 +153,11 @@ Final request/response schemas, pagination, error envelope, authentication mecha
 - 60-bed / two-floor topology: explicitly outside MVP-1 until separately approved.
 - Final RBAC permission matrix and role naming.
 - Complete bed-state transition matrix and episode assignment rules.
-- Exact OpenAPI request/response schemas and error envelope.
-- Exact 24-hour forecast JSON schema and null-MAPE representation.
+- Department directory visibility for department-scoped users.
+- Room-code convention and whether a dedicated Room table is required.
+- Patient-flow visibility and transfer wait-time definition.
+- Polling cadence and whether legacy sensor_state remains in MVP-1 DTOs.
+- Error envelope standard and exact OpenAPI schemas.
 - Whether the historical IoT simulator repository is archived, retained read-only, or repurposed. This draft authorizes no destructive action.
 
 ## 12. Related decisions
@@ -141,3 +166,7 @@ Final request/response schemas, pagination, error envelope, authentication mecha
 - ADR-006: Staff-controlled operational states; physical IoT/MQTT retired from current scope.
 - ADR-007: Synthetic 24-hour forecast evaluation and zero-safe MAPE handling.
 - ADR-008: Security and governance prerequisites for any future real-data pilot.
+
+## 13. Integration readiness
+
+The proposed cross-client validation sequence and acceptance tests are maintained in [MVP-1 Integration Readiness & Test Plan](../governance/INTEGRATION_READINESS_TEST_PLAN_v1.1_DRAFT.md). The plan distinguishes verified current backend routes from proposed routes and does not mark work complete without test evidence.

@@ -95,12 +95,14 @@ From a clean checkout:
 
 Never include passwords, JWTs, connection strings, secret file contents, or real patient data in artifacts.
 
-## 8. Verified gaps from reviewed evidence
-- Backend currently exposes health, auth/token, beds GET, bed-state PATCH, and a retired telemetry route returning 410. Proposed /auth/me, departments, directory, map/status, and patient-flow were not present in inspected app/main.py.
+## 8. Verified gaps from reviewed main-branch source
+- Backend exposes health, auth/token, beds GET, bed-state PATCH, and a retired telemetry route returning 410. Proposed /auth/me, departments, directory, map/status, and patient-flow were not present in inspected app/main.py.
 - Bed model has nullable room_code and pos_x/pos_y/pos_z; no separate Room model was found in inspected model file.
 - PatientTransfer model exists, but no patient-flow route was verified.
 - Roles and permissions exist; final transition-specific role matrix still needs approval.
-- Latest Web/Mobile default-branch readiness must be checked before assigning completion.
+- Web: src/services/apiClient.ts contains only DEFAULT_API_BASE_URL; no HTTP request, authentication, token, or polling methods were found in that file. package.json has dev/build/preview/test scripts and React 18/Vite 5 dependencies. This is not evidence that the full Web application is buildable or integrated.
+- Mobile: lib/main.dart contains an assertion but no runApp call, so the inspected main-branch entrypoint is not a runnable Flutter application. lib/services/oujai_api_service.dart contains URL constants only; no HTTP/auth/polling implementation was found. pubspec.yaml declares Flutter, http, and WebSocket dependencies, but dependency presence does not establish a working app.
+- These are source inspections of the files fetched from main, not fresh local builds. CI/build results must be collected before assigning final client readiness.
 - Keep gaps open in ClickUp until implementation and tests are evidenced.
 
 ## 9. Suggested ClickUp breakdown

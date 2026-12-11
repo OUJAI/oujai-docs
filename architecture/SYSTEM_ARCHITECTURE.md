@@ -1,3 +1,5 @@
+> **Historical note:** This architecture reflects the earlier v1.0 design and contains legacy MQTT / WebSocket assumptions. Review the scope-aligned [SYSTEM_ARCHITECTURE_v1.1_DRAFT.md](SYSTEM_ARCHITECTURE_v1.1_DRAFT.md) and ADR-003 / ADR-006 before using this file for new implementation work.
+
 # OUJAI — Cross-Repository System Architecture & Data Flow
 
 ## 1. Architectural Principles & Constraints

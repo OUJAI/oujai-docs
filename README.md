@@ -17,13 +17,15 @@ OUJAI is an academic operational digital twin for one hospital branch. It models
 
 - [contracts/INTERFACE_CONTRACTS.md](contracts/INTERFACE_CONTRACTS.md) is the existing v1.0 published baseline and contains legacy MQTT/WebSocket assumptions.
 - [contracts/INTERFACE_CONTRACTS_v1.1_DRAFT.md](contracts/INTERFACE_CONTRACTS_v1.1_DRAFT.md) is the proposed scope-aligned draft under review. It is not active until approved and merged.
+- [contracts/MVP1_API_SPECIFICATION_v1.1_DRAFT.md](contracts/MVP1_API_SPECIFICATION_v1.1_DRAFT.md) contains proposed REST endpoints, DTO examples, authorization scope, and endpoint acceptance gates.
 - [architecture/SYSTEM_ARCHITECTURE_v1.1_DRAFT.md](architecture/SYSTEM_ARCHITECTURE_v1.1_DRAFT.md) is the matching architecture draft.
+- [governance/INTEGRATION_READINESS_TEST_PLAN_v1.1_DRAFT.md](governance/INTEGRATION_READINESS_TEST_PLAN_v1.1_DRAFT.md) defines the Backend/Web/Mobile critical path and cross-role acceptance tests.
 - Do not make downstream producer/consumer changes against unapproved v1.1 details.
 
 ## Repository structure
 
 - architecture/ — system architecture and Architecture Decision Records.
-- contracts/ — cross-repository interfaces, data dictionary, and KPI formulas.
+- contracts/ — cross-repository interfaces, API specifications, data dictionary, and KPI formulas.
 - governance/ — team workstreams, Git workflow, roadmap, and release gates.
 
 ## Core technical direction

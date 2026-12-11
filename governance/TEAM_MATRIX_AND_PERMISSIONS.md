@@ -1,39 +1,35 @@
 # OUJAI — Team Responsibilities and Repository Ownership
 
-> This document records workstream ownership, not GitHub usernames or organization roles. Do not replace placeholders with assumed identities. Verify account handles and repository permissions before applying access changes.
+> This matrix records the currently known five-person project structure. GitHub handles are intentionally omitted until verified. Repository access must be assigned by least privilege, not inferred from academic role.
 
-## 1. Team structure
+## 1. Team structure and workstreams
 
-Current project planning identifies these workstreams:
-
-| Workstream | Primary responsibilities | Accountable repositories | Supporting work |
+| Team member / workstream | Primary responsibilities | Accountable repositories | Supporting work |
 |---|---|---|---|
-| **Backend, Infrastructure & DevOps (IT)** | FastAPI, PostgreSQL integration, Alembic, REST APIs, authentication/RBAC, Docker Compose, CI/CD, integration and security | .github, oujai-docs, oujai-backend, oujai-infrastructure | Cross-repository integration and API contract reviews |
-| **Data Engineering** | Synthetic data generation, data quality, relational data preparation, reproducible seeds | oujai-data-science | Backend seed and data-contract review |
-| **Web & Operational Analytics** | React dashboard, patient-flow visualization, KPI views, CSV export, 2D fallback | oujai-web | Data-science KPI validation |
-| **AI, Forecasting & UI/UX** | Forecast experiments and evaluation, Figma design, 3D visualization support, forecast presentation | oujai-data-science, oujai-web | Forecast API and visualization integration |
-| **Additional team member** | To be confirmed by the team; no name, GitHub handle, or repository ownership is assumed | TBD | TBD |
-
-Planning notes indicate a five-person team, while older repository documentation describes four members. This draft preserves the known workstreams and flags the fifth person's assignment for confirmation rather than inventing a name or role.
+| **IT / Backend, Infrastructure & DevOps** | FastAPI backend, REST APIs, PostgreSQL integration, Alembic integration support, Docker Compose, CI/CD, integration, security and deployment | .github, oujai-docs, oujai-backend, oujai-infrastructure | Cross-repository API and infrastructure integration |
+| **Beshoy — Team Lead / Data Engineering** | Synthetic data generation, data quality, PostgreSQL schema and Alembic foundation, bed-state foundation; Flutter mobile work in GP II | oujai-data-science; oujai-mobile (GP-II workstream) | Backend seed and data-contract review |
+| **Aisha — Data Analysis / Web** | React web frontend, patient-flow visualization, 2D SVG/Canvas map fallback, operational analytics and CSV export | oujai-web | KPI validation with data science |
+| **Rola — AI / UI-UX** | AI and forecasting workstream, Figma UI/UX, Three.js 3D map, GP-II forecasting | oujai-data-science; oujai-web (3D/UX workstream) | Forecast API and visualization integration |
+| **Fifth team member — assignment pending** | Name, specialization, and responsibilities have not been confirmed in the current project record | TBD | TBD |
 
 ## 2. Repository ownership proposal
 
 | Repository | Accountable workstream | Required reviewers |
 |---|---|---|
-| .github | Backend, Infrastructure & DevOps | One additional team reviewer |
-| oujai-docs | Backend, Infrastructure & DevOps | Owners of every affected producer/consumer |
-| oujai-backend | Backend, Infrastructure & DevOps | Data Engineering / Forecasting when their interfaces are affected |
-| oujai-infrastructure | Backend, Infrastructure & DevOps | Affected service owner |
-| oujai-web | Web & Operational Analytics | Backend owner for API/auth changes; AI/UIUX for map/forecast changes |
-| oujai-mobile | Mobile operational assistant owner to be confirmed | Backend owner for API/auth changes |
-| oujai-data-science | Data Engineering and AI/Forecasting by subdirectory | Web/analytics owner for KPI interfaces |
+| .github | IT / Backend, Infrastructure & DevOps | One additional verified team reviewer |
+| oujai-docs | IT / Backend, Infrastructure & DevOps | Owners of every affected producer/consumer |
+| oujai-backend | IT / Backend, Infrastructure & DevOps | Beshoy for data/schema changes; Rola for forecast interfaces |
+| oujai-infrastructure | IT / Backend, Infrastructure & DevOps | Affected service owner |
+| oujai-web | Aisha (React, patient flow, analytics) | IT for API/auth; Rola for 3D/UX/forecast visuals |
+| oujai-mobile | Beshoy (GP-II Flutter workstream) | IT for API/auth and security |
+| oujai-data-science | Beshoy (synthetic data) and Rola (forecasting) by workstream | Aisha for KPI interfaces |
 | oujai-iot-simulator | Historical / deprecated workstream | No new feature ownership until scope is explicitly reopened |
 
 ## 3. Access model
 
-- Use least privilege. Organization Owner is an administrative permission, not a synonym for project lead or repository owner.
+- Organization Owner is an administrative permission, not a synonym for project lead or repository owner.
 - Grant repository Write/Maintain only where needed for assigned work.
-- Do not assign permissions to placeholder usernames.
+- Do not assign permissions to guessed usernames or unverified team slugs.
 - Verify each person's GitHub handle and membership before applying CODEOWNERS or branch protection.
 - Protect main; changes go through PR review and passing CI.
 - A repository owner is accountable for review and maintenance, but cannot self-approve their own PR.

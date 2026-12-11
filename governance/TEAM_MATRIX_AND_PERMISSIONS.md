@@ -1,42 +1,47 @@
-# OUJAI — Four-Person Responsibility Matrix, Least-Privilege Access & Repository Strategy
+# OUJAI — Team Responsibilities and Repository Ownership
 
-## 1. Repository Consolidation Evaluation (8 Repositories vs. Consolidated Options)
+> This document records workstream ownership, not GitHub usernames or organization roles. Do not replace placeholders with assumed identities. Verify account handles and repository permissions before applying access changes.
 
-Before finalizing the 8-repository structure for our 4-person team, we evaluated whether any repositories should be consolidated:
+## 1. Team structure
 
-| Option | Advantages | Disadvantages | Decision |
-| :--- | :--- | :--- | :--- |
-| **Keep all 8 Required Repositories Separate** (`.github`, `oujai-docs`, `oujai-backend`, `oujai-web`, `oujai-mobile`, `oujai-data-science`, `oujai-iot-simulator`, `oujai-infrastructure`) | • Clean CI/CD pipelines per tech stack (Python vs. Node/TS vs. Flutter/Dart)<br>• Zero merge conflicts between IoT simulation (Member 2), Forecasting (Member 3), and UI (Member 4)<br>• Matches strict least-privilege repository ownership (2 repos max per DS student) | • Requires disciplined cross-repo contract management via `oujai-docs`<br>• Local full-stack testing requires `oujai-infrastructure` compose orchestration | **ADOPTED:** We keep all 8 repositories as the official architecture, using `oujai-docs` for contracts and `oujai-infrastructure` to unify local execution. |
-| **Alternative Considered:** Merge `oujai-iot-simulator` into `oujai-data-science` | • Fewer repos for Member 2 and Member 3 to clone | • Mixes continuously running Docker MQTT daemon dependencies (`paho-mqtt`) with heavy notebook/training environments (`Prophet`/`scikit-learn`), bloating container images | **Rejected** |
-| **Alternative Considered:** Merge `oujai-infrastructure` into `oujai-backend` | • Backend developer edits `docker-compose.yml` in the same repo | • Couples full-stack orchestration (Mosquitto, Web, Simulator) to the backend repo and blurs repository boundaries | **Rejected** |
+Current project planning identifies these workstreams:
 
----
+| Workstream | Primary responsibilities | Accountable repositories | Supporting work |
+|---|---|---|---|
+| **Backend, Infrastructure & DevOps (IT)** | FastAPI, PostgreSQL integration, Alembic, REST APIs, authentication/RBAC, Docker Compose, CI/CD, integration and security | .github, oujai-docs, oujai-backend, oujai-infrastructure | Cross-repository integration and API contract reviews |
+| **Data Engineering** | Synthetic data generation, data quality, relational data preparation, reproducible seeds | oujai-data-science | Backend seed and data-contract review |
+| **Web & Operational Analytics** | React dashboard, patient-flow visualization, KPI views, CSV export, 2D fallback | oujai-web | Data-science KPI validation |
+| **AI, Forecasting & UI/UX** | Forecast experiments and evaluation, Figma design, 3D visualization support, forecast presentation | oujai-data-science, oujai-web | Forecast API and visualization integration |
+| **Additional team member** | To be confirmed by the team; no name, GitHub handle, or repository ownership is assumed | TBD | TBD |
 
-## 2. Four-Person Responsibility and Least-Privilege Access Matrix
+Planning notes indicate a five-person team, while older repository documentation describes four members. This draft preserves the known workstreams and flags the fifth person's assignment for confirmation rather than inventing a name or role.
 
-> **Username Policy:** Placeholders (`<GITHUB_USERNAME_*>`) are used intentionally until verified student GitHub handles are provided. Never invent usernames.
-> **Least-Privilege Policy:** Only **Member 1 (IT Student)** holds Organization **Owner** permissions to manage organization settings, secrets, and branch protection rules. Members 2, 3, and 4 are Organization **Members** with **Maintain/Write** access strictly on their owned/contributed repositories and **Read** access across the remaining organization repositories.
+## 2. Repository ownership proposal
 
-| Member | GitHub Username | Repositories & Access Level | Primary Responsibilities | Key Deliverables |
-| :--- | :--- | :--- | :--- | :--- |
-| **Member 1 — IT Student** | `<GITHUB_USERNAME_IT>` | • **Org Role:** `Owner`<br>• **Primary (`Admin/Maintain`):** `.github`, `oujai-docs`, `oujai-backend`, `oujai-infrastructure`<br>• **Supporting (`Write`):** `oujai-web`, `oujai-mobile`, `oujai-data-science`, `oujai-iot-simulator` | • Backend foundation & modular monolith architecture<br>• PostgreSQL 16 schema & Alembic migrations<br>• JWT Authentication & 5-role RBAC<br>• REST APIs, WebSocket hub & MQTT consumer integration<br>• Docker Compose, Mosquitto setup & GitHub Actions CI/CD<br>• System integration, API contracts & architecture docs | • Running FastAPI modular monolith (`oujai-backend`)<br>• Multi-container `docker-compose.yml` (`oujai-infrastructure`)<br>• OpenAPI/AsyncAPI/MQTT contracts (`oujai-docs`)<br>• Organization governance & CI workflows (`.github`) |
-| **Member 2 — DS-1: Data Engineering & IoT Simulation** | `<GITHUB_USERNAME_DS1>` | • **Org Role:** `Member`<br>• **Primary (`Maintain`):** `oujai-iot-simulator`<br>• **Supporting (`Write`):** `oujai-data-science`, `oujai-docs`<br>• **Read-Only (`Read`):** `.github`, `oujai-backend`, `oujai-web`, `oujai-mobile`, `oujai-infrastructure` | • Synthetic operational datasets & 30-bed floor seed data<br>• Data schemas and automated data-quality validation<br>• Synthetic patient episodes, admissions, discharges & transfers<br>• Python MQTT telemetry simulator & event schemas<br>• Simulator unit & MQTT integration tests | • Python MQTT simulator (`oujai-iot-simulator`)<br>• Validated synthetic historical & live-seed datasets (`oujai-data-science/data`)<br>• Data quality & schema validation test suite |
-| **Member 3 — DS-2: AI & Forecasting** | `<GITHUB_USERNAME_DS2>` | • **Org Role:** `Member`<br>• **Primary (`Maintain`):** `oujai-data-science`<br>• **Supporting (`Write`):** `oujai-docs`, `oujai-backend` *(forecast module only)*<br>• **Read-Only (`Read`):** `.github`, `oujai-web`, `oujai-mobile`, `oujai-iot-simulator`, `oujai-infrastructure` | • 24–72 hour bed-demand forecasting per department<br>• One ML/time-series forecasting model + one seasonal-naive baseline<br>• Strict chronological dataset splits & leakage prevention<br>• MAE, RMSE, and masked MAPE evaluation<br>• Reproducible training pipeline & prediction output schema | • Reproducible training & evaluation scripts (`oujai-data-science/src/forecasting`)<br>• Serialized model artifact & evaluation report (`oujai-data-science/models` & `reports`)<br>• Forecast output JSON contract |
-| **Member 4 — DS-3: Analytics & Visualization** | `<GITHUB_USERNAME_DS3>` | • **Org Role:** `Member`<br>• **Primary (`Maintain`):** `oujai-web`, `oujai-mobile`<br>• **Supporting (`Write`):** `oujai-data-science` *(KPI module)*, `oujai-docs`<br>• **Read-Only (`Read`):** `.github`, `oujai-backend`, `oujai-iot-simulator`, `oujai-infrastructure` | • KPI definitions and mathematical formulas (BOR, ALOS, BTT)<br>• Historical analytics, patient-flow metrics & bottleneck analysis<br>• Validated chart-ready datasets<br>• React web dashboard (3D/2D map, Recharts KPI & forecast visuals)<br>• Flutter mobile operational assistant UI & KPI calculation tests | • React + Three.js + Recharts dashboard (`oujai-web`)<br>• Flutter operational assistant app (`oujai-mobile`)<br>• KPI engine & unit tests (`oujai-data-science/src/analytics`) |
+| Repository | Accountable workstream | Required reviewers |
+|---|---|---|
+| .github | Backend, Infrastructure & DevOps | One additional team reviewer |
+| oujai-docs | Backend, Infrastructure & DevOps | Owners of every affected producer/consumer |
+| oujai-backend | Backend, Infrastructure & DevOps | Data Engineering / Forecasting when their interfaces are affected |
+| oujai-infrastructure | Backend, Infrastructure & DevOps | Affected service owner |
+| oujai-web | Web & Operational Analytics | Backend owner for API/auth changes; AI/UIUX for map/forecast changes |
+| oujai-mobile | Mobile operational assistant owner to be confirmed | Backend owner for API/auth changes |
+| oujai-data-science | Data Engineering and AI/Forecasting by subdirectory | Web/analytics owner for KPI interfaces |
+| oujai-iot-simulator | Historical / deprecated workstream | No new feature ownership until scope is explicitly reopened |
 
----
+## 3. Access model
 
-## 3. Single Accountable Owner per Repository
+- Use least privilege. Organization Owner is an administrative permission, not a synonym for project lead or repository owner.
+- Grant repository Write/Maintain only where needed for assigned work.
+- Do not assign permissions to placeholder usernames.
+- Verify each person's GitHub handle and membership before applying CODEOWNERS or branch protection.
+- Protect main; changes go through PR review and passing CI.
+- A repository owner is accountable for review and maintenance, but cannot self-approve their own PR.
 
-Every repository has exactly **one Primary Owner** accountable for reviewing Pull Requests, keeping `README.md` accurate, and maintaining green CI checks:
+## 4. Current scope boundaries
 
-| Repository | Accountable Primary Owner | Designated Supporting Reviewer(s) |
-| :--- | :--- | :--- |
-| `.github` | **Member 1 — IT** | Member 2 (DS-1), Member 3 (DS-2), Member 4 (DS-3) |
-| `oujai-docs` | **Member 1 — IT** | Member 2 (DS-1), Member 3 (DS-2), Member 4 (DS-3) |
-| `oujai-backend` | **Member 1 — IT** | Member 3 (DS-2 for forecast endpoint), Member 2 (DS-1 for MQTT consumer) |
-| `oujai-infrastructure` | **Member 1 — IT** | Member 2 (DS-1 for Mosquitto/Simulator container) |
-| `oujai-iot-simulator` | **Member 2 — DS-1** | Member 1 (IT) |
-| `oujai-data-science` | **Member 3 — DS-2** | Member 2 (DS-1 for synthetic data), Member 4 (DS-3 for KPI module) |
-| `oujai-web` | **Member 4 — DS-3** | Member 1 (IT for API/WebSocket client wiring) |
-| `oujai-mobile` | **Member 4 — DS-3** | Member 1 (IT for Auth/REST integration) |
+- MVP-1 uses a 30-bed baseline: ER 10, ICU 8, General Ward 12.
+- A 60-bed/two-floor expansion is pending a separate decision.
+- Physical IoT/MQTT is retired from active scope; the simulator repository is historical pending archive/retention approval.
+- REST polling is the MVP-1 communication method; WebSockets are deferred to GP II.
+- All data remains synthetic and non-clinical.

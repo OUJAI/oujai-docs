@@ -43,4 +43,4 @@ All KPI calculations implemented in `oujai-data-science` and served by `oujai-ba
 5. **Forecast Accuracy Metrics (Member 3 — DS-2):**
    - **MAE:** $\frac{1}{n}\sum |y_t - \hat{y}_t|$
    - **RMSE:** $\sqrt{\frac{1}{n}\sum (y_t - \hat{y}_t)^2}$
-   - **Masked MAPE (%):** $\frac{100}{n_{y>0}}\sum_{y_t > 0} \left|\frac{y_t - \hat{y}_t}{y_t}\right|$ *(Strictly excludes zero-occupancy denominators to prevent division-by-zero distortion).*
+   - **MAPE (%):** Report a numeric MAPE only when every actual value in the evaluation window is greater than zero. If any actual occupancy value is zero, report MAPE as `null` for that evaluation window; do not silently calculate a partial masked percentage or emit infinity. MAE and RMSE remain reportable.

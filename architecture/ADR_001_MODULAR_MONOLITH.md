@@ -1,3 +1,5 @@
+> **Historical note:** This ADR records the initial architecture decision. Its MQTT and WebSocket runtime assumptions are partially superseded by ADR-003 and ADR-006. The modular-monolith and PostgreSQL decisions remain in effect.
+
 # ADR-001: Adoption of FastAPI Modular Monolith and Explicit Technology Boundaries
 
 - **Status:** Accepted

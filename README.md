@@ -1,97 +1,66 @@
-# OUJAI — Central Project Documentation (`oujai-docs`)
+# OUJAI — Integrated Hospital Operations Digital Twin
 
-## 1. Project Name and Summary
-**`oujai-docs`** is the single source of truth for system requirements, cross-repository architecture, Mermaid diagrams, REST/WebSocket/MQTT interface contracts, the synthetic data dictionary, KPI formulas, the four-person responsibility matrix, and the 18-week execution roadmap for **OUJAI — Hospital Digital Twin**.
+Central source of truth for OUJAI project scope, architecture, cross-repository contracts, synthetic data definitions, governance, and execution planning.
 
-## 2. Purpose and Responsibilities
-- Maintain authoritative cross-repository contracts before code is written in downstream repositories.
-- Document the **Bed State Machine** governing how physical MQTT pressure-sensor signals interact with staff-controlled operational states (`Available`, `Occupied`, `Reserved`, `Cleaning`, `Maintenance`).
-- Define the 30-bed hospital floor topology (`ER`: 10 beds, `ICU`: 8 beds, `GW`: 12 beds) and the 5 RBAC roles (`Admin`, `Bed Manager`, `Nurse`, `Doctor`, `Viewer`).
-- Provide Architecture Decision Records (ADRs) explaining why OUJAI uses a FastAPI Modular Monolith + PostgreSQL + Mosquitto stack.
+## Current project boundary
 
-## 3. Scope and Explicit Exclusions
-- **In Scope:** Requirements, architecture diagrams (Mermaid), REST/WebSocket/MQTT schemas, KPI mathematical specifications, forecast evaluation rules, Git workflow guide, and team governance.
-- **Explicit Exclusions:** No executable backend/frontend application code, no raw dataset CSV dumps (stored in `oujai-data-science`), and no deployment credentials.
+OUJAI is an academic operational digital twin for one hospital branch. It models bed readiness, synthetic admissions/transfers/discharges, operational alerts, analytics, and synthetic bed-demand forecasts. It is not a clinical decision-support system.
 
-## 4. Primary Owner and Supporting Contributors
-- **Primary Owner:** Member 1 — IT Student (`<GITHUB_USERNAME_IT>`)
-- **Supporting Contributors:**
-  - Member 2 — DS-1 (`<GITHUB_USERNAME_DS1>`): Data Dictionary & MQTT Telemetry Contracts
-  - Member 3 — DS-2 (`<GITHUB_USERNAME_DS2>`): Forecasting Evaluation & Prediction Output Contracts
-  - Member 4 — DS-3 (`<GITHUB_USERNAME_DS3>`): KPI Formulas, Patient-Flow & Visualization Specs
+- **MVP-1 inventory:** 30 beds — ER 10, ICU 8, General Ward 12.
+- **Data:** Synthetic only. No real patient PII/PHI, diagnoses, clinical notes, or real hospital records.
+- **MVP-1 transport:** REST/JSON with polling or explicit refresh.
+- **Deferred to GP II:** WebSockets and 24–72-hour forecasting extension.
+- **Retired from active scope:** Physical IoT sensors, MQTT, Mosquitto, and the MQTT simulator. The historical simulator repository is retained pending a separate archive/retention decision.
+- **Not yet approved:** 60-bed / two-floor expansion. It must not be implemented until capacity, distribution, identifiers, and floor mapping are approved.
 
-## 5. Technology Stack and Prerequisites
-- GitHub Flavored Markdown (GFM)
-- Mermaid.js (natively rendered by GitHub)
-- OpenAPI 3.1 / JSON Schema conventions
+## Contract status
 
-## 6. Installation and Setup Instructions
-```bash
-git clone https://github.com/oujai/oujai-docs.git
-cd oujai-docs
-```
+- [contracts/INTERFACE_CONTRACTS.md](contracts/INTERFACE_CONTRACTS.md) is the existing v1.0 published baseline and contains legacy MQTT/WebSocket assumptions.
+- [contracts/INTERFACE_CONTRACTS_v1.1_DRAFT.md](contracts/INTERFACE_CONTRACTS_v1.1_DRAFT.md) is the proposed scope-aligned draft under review. It is not active until approved and merged.
+- [architecture/SYSTEM_ARCHITECTURE_v1.1_DRAFT.md](architecture/SYSTEM_ARCHITECTURE_v1.1_DRAFT.md) is the matching architecture draft.
+- Do not make downstream producer/consumer changes against unapproved v1.1 details.
 
-## 7. Required Environment Variables
-None required. Documentation repository only.
+## Repository structure
 
-## 8. Exact Commands to Run Locally
-Inspect the documentation structure:
-```bash
-find . -maxdepth 3 -not -path '*/.*'
-```
+- architecture/ — system architecture and Architecture Decision Records.
+- contracts/ — cross-repository interfaces, data dictionary, and KPI formulas.
+- governance/ — team workstreams, Git workflow, roadmap, and release gates.
 
-## 9. Expected Successful Startup Result
-All markdown files render cleanly in GitHub or VS Code with Mermaid preview enabled.
+## Core technical direction
 
-## 10. Testing Commands and Expected Results
-Check that all required documentation sections exist and contain no secret patterns:
-```bash
-test -f architecture/SYSTEM_ARCHITECTURE.md && test -f contracts/INTERFACE_CONTRACTS.md && echo "PASS: Core docs present"
-```
+| Layer | Current direction |
+|---|---|
+| Backend | Python 3.11+, FastAPI modular monolith, SQLAlchemy, Alembic |
+| Database | PostgreSQL 16 |
+| Web | React + TypeScript; 3D map with 2D fallback |
+| Mobile | Flutter operational assistant |
+| Data science | Synthetic data, KPI validation, 24-hour hourly forecast for GP-I |
+| Infrastructure | Local Docker Compose; no mandatory cloud spend |
+| Integration | REST polling for MVP-1; WebSockets deferred to GP II |
 
-## 11. Folder Structure
-```text
-oujai-docs/
-├── README.md                               # Entry point & repository overview
-├── architecture/
-│   ├── SYSTEM_ARCHITECTURE.md              # 5 Mermaid diagrams + Bed State Machine rules
-│   └── ADR_001_MODULAR_MONOLITH.md         # Architectural Decision Record
-├── contracts/
-│   ├── INTERFACE_CONTRACTS.md              # REST APIs, WebSocket events, MQTT topics & Forecast schema
-│   └── DATA_DICTIONARY_AND_KPIS.md         # 30-bed layout, synthetic entities & KPI formulas
-└── governance/
-    ├── TEAM_MATRIX_AND_PERMISSIONS.md      # 4-student ownership, least-privilege & repo consolidation analysis
-    └── GIT_WORKFLOW_AND_18_WEEK_ROADMAP.md # Branch conventions, Git commands & 18-week schedule
-```
+## Security invariants
 
-## 12. Interfaces Owned by This Repository
-- **MQTT Topic Specification:** `oujai/v1/beds/{department}/{bed_id}/telemetry` and `oujai/v1/sim/status`
-- **REST API Prefix Specification:** `/api/v1/*`
-- **WebSocket Channel Specification:** `/ws/v1/operations`
-- **Forecast Output Contract:** `ForecastBatchPayload` JSON schema
+- Server derives actor identity and role from verified authentication context.
+- Client-supplied actor_role / actor identifiers are never authoritative.
+- Bed state changes and audit writes are one transaction.
+- Database-level concurrency protection is required for bed transitions.
+- Audit history is append-only and protected at database level.
+- Any future real-data pilot requires the governance prerequisites in ADR-008.
 
-## 13. Dependencies on Other OUJAI Repositories
-- None (upstream specification repository). All 7 other OUJAI repositories depend on `oujai-docs`.
+## Change control
 
-## 14. How to Contribute
-Any change to an interface contract requires a Pull Request reviewed by **Member 1 (IT)** plus the Primary Owner of the affected consumer/producer repository.
+1. Open an issue describing the requirement and acceptance criteria.
+2. Update the contract/decision here before changing cross-repository interfaces.
+3. Implement in a focused feature branch and open a PR.
+4. Obtain peer review and passing CI.
+5. Merge only after the contract and implementation are compatible.
 
-## 15. Troubleshooting
-- **Mermaid diagram fails to render on GitHub:** Ensure node labels containing parentheses or colons are wrapped in double quotes `["Label (detail)"]`.
+## Related repositories
 
-## 16. Security and Synthetic-Data Requirements
-All example payloads in `contracts/` must use synthetic IDs (e.g., `PAT-SYN-00042`, `ER-01`) and synthetic timestamps.
-
-## 17. Definition of Done
-- [x] All 9 official features mapped to concrete endpoints, events, and tables.
-- [x] Explicit rule documented preventing pressure sensors from overwriting staff-controlled states (`Reserved`, `Cleaning`, `Maintenance`).
-- [x] All 5 required Mermaid diagrams complete and verified.
-
-## 18. Related Repositories
-- Governance: [`.github`](https://github.com/oujai/.github)
-- Backend Implementation: [`oujai-backend`](https://github.com/oujai/oujai-backend)
-- Web Dashboard: [`oujai-web`](https://github.com/oujai/oujai-web)
-- Mobile Assistant: [`oujai-mobile`](https://github.com/oujai/oujai-mobile)
-- Data Science & Forecasting: [`oujai-data-science`](https://github.com/oujai/oujai-data-science)
-- IoT Telemetry Simulator: [`oujai-iot-simulator`](https://github.com/oujai/oujai-iot-simulator)
-- Infrastructure & Compose: [`oujai-infrastructure`](https://github.com/oujai/oujai-infrastructure)
+- [Organization governance](https://github.com/OUJAI/.github)
+- [Backend](https://github.com/OUJAI/oujai-backend)
+- [Web](https://github.com/OUJAI/oujai-web)
+- [Mobile](https://github.com/OUJAI/oujai-mobile)
+- [Data science](https://github.com/OUJAI/oujai-data-science)
+- [Infrastructure](https://github.com/OUJAI/oujai-infrastructure)
+- [Historical IoT simulator](https://github.com/OUJAI/oujai-iot-simulator)

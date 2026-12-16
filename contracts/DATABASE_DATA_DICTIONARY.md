@@ -188,7 +188,7 @@ Defines application roles.
 | `role_id` | INTEGER | Yes | PK; identity always | Internal role identifier |
 | `name` | VARCHAR(50) | Yes | NN, UQ | Role name |
 
-The SQL does not seed or constrain a fixed list of role names. The Backend authorization policy must define and validate the roles used by the application.
+The SQL does not seed or constrain a fixed list of role names. The approved MVP-1 Backend policy uses `ADMIN`, `ER_OPERATOR`, `ICU_OPERATOR`, and `GW_OPERATOR`. The three operator roles map to exactly one canonical department (`ER`, `ICU`, `GW`) respectively; `ADMIN` is hospital-wide and separately permission-gated. Department scope is derived from the verified role in Backend, not stored in an additional column or accepted from client input. Unknown roles must fail closed.
 
 ### 5.11 `app_user`
 

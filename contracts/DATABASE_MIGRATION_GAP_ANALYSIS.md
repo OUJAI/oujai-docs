@@ -10,7 +10,7 @@
 
 The current Backend database model is materially different from the approved 13-table schema. This is not a small rename or additive migration. It is a controlled persistence-model transition that affects ORM models, Alembic migrations, seed data, repositories, services, API DTOs, tests, authorization, and audit behavior.
 
-**Do not apply the new SQL directly to the existing Backend database or replace migration history.** Build a reviewed migration strategy and validate it against a clean PostgreSQL 16 database and a copy of any required synthetic development data. No real patient data is permitted.
+**Do not apply the new SQL directly to the existing Backend database or replace migration history.** The backend feature branch now adds the approved 13-table schema alongside legacy tables using an additive Alembic migration. It does not copy or delete legacy records. Validate clean PostgreSQL 16 installation and coexistence first; data reconciliation and runtime cutover remain separate reviewed steps. No real patient data is permitted.
 
 ## 2. Existing Backend persistence model
 
@@ -65,8 +65,8 @@ This table is a conceptual mapping, not permission to copy data or infer one-to-
 
 ### 4.3 Bed states
 - Current Backend values: `AVAILABLE`, `OCCUPIED`, `RESERVED`, `CLEANING`, `MAINTENANCE`.
-- Approved target SQL values: `Available`, `Reserved`, `Occupied`, `Unavailable`.
-- `CLEANING` and `MAINTENANCE` have no distinct target values. Do not collapse them into `Unavailable` without an explicit business decision.
+- Updated approved target SQL values (owner-approved 2026-12-16): `Available`, `Reserved`, `Occupied`, `Unavailable`, `CLEANING`, `MAINTENANCE`.
+- `CLEANING` and `MAINTENANCE` are retained as distinct target values in both `bed.status` and `bed_status_history.new_status`; do not collapse them into `Unavailable`.
 - Define the API/persistence mapping and transition matrix before changing endpoint behavior.
 
 ### 4.4 Audit and history

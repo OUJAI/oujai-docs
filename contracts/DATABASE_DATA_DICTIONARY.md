@@ -3,7 +3,7 @@
 > **Document version:** 0.1  
 > **Status:** Initial documentation draft for the approved database design  
 > **Database target:** PostgreSQL 16  
-> **Schema source:** [IHODT_database_schema.sql](https://github.com/OUJAI/oujai-data-science/blob/451ad9c2a42579e34ed699e9d51f012a3cffb1d2/IHODT_database_schema.sql)  
+> **Schema source:** [IHODT_database_schema.sql](https://github.com/OUJAI/oujai-data-science/blob/schema/bed-cleaning-maintenance/IHODT_database_schema.sql)  
 > **ERD source:** [IHODT_erd.html](https://github.com/OUJAI/oujai-data-science/blob/451ad9c2a42579e34ed699e9d51f012a3cffb1d2/IHODT_erd.html)
 
 ## 1. Purpose and authority
@@ -90,7 +90,7 @@ Represents a physical bed and its current operational status.
 | `bed_number` | VARCHAR(20) | Yes | NN; UQ with room_id | Bed number within its room |
 | `status` | VARCHAR(20) | Yes | NN; default `Available`; CHECK | Current operational status |
 
-Allowed `status` values: `Available`, `Reserved`, `Occupied`, `Unavailable`.
+Allowed `status` values: `Available`, `Reserved`, `Occupied`, `Unavailable`, `CLEANING`, `MAINTENANCE`. This six-state set was approved by the project owner on 2026-12-16; see ADR-004.
 
 Unique constraint: `(room_id, bed_number)`.
 
@@ -177,7 +177,7 @@ Stores historical bed status changes.
 | `new_status` | VARCHAR(20) | Yes | NN; CHECK | Status after the change |
 | `changed_at` | TIMESTAMPTZ | Yes | NN; default CURRENT_TIMESTAMP | Time of status change |
 
-Allowed `new_status` values: `Available`, `Reserved`, `Occupied`, `Unavailable`.
+Allowed `new_status` values: `Available`, `Reserved`, `Occupied`, `Unavailable`, `CLEANING`, `MAINTENANCE`. The same six-state set applies to `bed.status` and `bed_status_history.new_status`.
 
 ### 5.10 `role`
 

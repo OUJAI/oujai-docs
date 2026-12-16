@@ -57,7 +57,7 @@ The SQL source is maintained in `OUJAI/oujai-data-science/IHODT_database_schema.
 - Current status is stored in `bed.status`.
 - Historical changes are stored in `bed_status_history`.
 - Every status change must write the current state and history event in one transaction.
-- Valid statuses in the approved SQL are `Available`, `Reserved`, `Occupied`, and `Unavailable`. Do not silently substitute the previous backend enum values. Any API enum mapping must be explicit and reviewed by all affected teams.
+- Valid bed statuses in the updated approved SQL are `Available`, `Reserved`, `Occupied`, `Unavailable`, `CLEANING`, and `MAINTENANCE`. The six-state set applies to both `bed.status` and `bed_status_history.new_status`; preserve the uppercase spelling of `CLEANING` and `MAINTENANCE`. API enum mapping and transition rules must remain aligned with this physical contract.
 
 ### 4.5 User identity, roles, and audit
 
@@ -132,7 +132,7 @@ These are implementation/contract tasks, not reasons to redesign the approved sc
 - Confirm canonical department/room seed values and room naming convention.
 - Define the API DTO mapping from integer database IDs to safe client-facing identifiers.
 - Record PostgreSQL test commands, environment, results, and CI evidence in the integration test report.
-- Align migrations and ORM models with the approved 13-table schema without retaining conflicting duplicate models.
+- Align migrations and ORM models with the approved 13-table schema without retaining conflicting duplicate models. The current backend feature branch adds the new schema alongside legacy tables; runtime cutover is still pending.
 
 ## 9. Change process
 

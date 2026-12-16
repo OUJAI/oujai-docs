@@ -59,8 +59,9 @@ This table is a conceptual mapping, not permission to copy data or infer one-to-
 ### 4.2 Department scope and RBAC
 - Current Backend stores `assigned_department` directly on `users`.
 - Target schema links `app_user` to `role`, but does not include an assigned-department column or user-department association table.
-- Department-scoped authorization cannot be assumed to work after migration without an explicit target mapping.
-- The team must decide whether department assignment is derived from role, represented through an approved association, or handled through another agreed authorization mechanism. Any schema addition requires review.
+- **Decision approved by the project owner:** preserve department-level authorization in MVP-1 without changing the approved 13-table schema. Use the role names `ER_OPERATOR`, `ICU_OPERATOR`, and `GW_OPERATOR`, each mapped in Backend policy to exactly one canonical department (`ER`, `ICU`, `GW`). Keep `ADMIN` as a separately permission-gated hospital-wide role.
+- Backend must validate role names against an explicit allowlist and derive scope from the authenticated database role; never accept role or department scope from request payloads. Unknown or unmapped roles fail closed.
+- Do not add `assigned_department` or a user-department association table unless a separate schema change is approved.
 
 ### 4.3 Bed states
 - Current Backend values: `AVAILABLE`, `OCCUPIED`, `RESERVED`, `CLEANING`, `MAINTENANCE`.

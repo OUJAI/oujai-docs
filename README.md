@@ -17,6 +17,7 @@ OUJAI is an academic operational digital twin for one hospital branch. It models
 
 - **Approved physical database design:** [DB-001 — Approved Database Design](architecture/DB-001_APPROVED_DATABASE_DESIGN.md).
 - **Data dictionary:** [DATABASE_DATA_DICTIONARY.md](contracts/DATABASE_DATA_DICTIONARY.md) — initial v0.1 documentation of the approved 13-table schema.
+- **Bed lifecycle policy:** [ADR-005 — Approved Bed Lifecycle Policy](decisions/ADR-005-approved-bed-lifecycle-policy.md) — owner-approved MVP-1 six-state transition matrix and transactional invariants.
 - **Database integration rules:** [DATABASE_INTEGRATION_CONTRACT.md](contracts/DATABASE_INTEGRATION_CONTRACT.md).
 - **Backend alignment review:** [DATABASE_MIGRATION_GAP_ANALYSIS.md](contracts/DATABASE_MIGRATION_GAP_ANALYSIS.md) compares the current Backend ORM/migrations with the approved schema and defines safe migration workstreams.
 - **Authoritative SQL and ERD:** maintained in [oujai-data-science](https://github.com/OUJAI/oujai-data-science).

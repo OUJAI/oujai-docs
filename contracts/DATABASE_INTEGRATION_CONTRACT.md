@@ -57,6 +57,7 @@ The SQL source is maintained in `OUJAI/oujai-data-science/IHODT_database_schema.
 - Current status is stored in `bed.status`.
 - Historical changes are stored in `bed_status_history`.
 - Every status change must write the current state and history event in one transaction.
+- The owner-approved MVP-1 bed transition matrix and dependent Visit/Reservation/Assignment rules are recorded in [ADR-005](../decisions/ADR-005-approved-bed-lifecycle-policy.md). The Backend implements these through a controlled transition operation; clients must not bypass the lifecycle with a generic status PATCH.
 - Valid bed statuses in the updated approved SQL are `Available`, `Reserved`, `Occupied`, `Unavailable`, `CLEANING`, and `MAINTENANCE`. The six-state set applies to both `bed.status` and `bed_status_history.new_status`; preserve the uppercase spelling of `CLEANING` and `MAINTENANCE`. API enum mapping and transition rules must remain aligned with this physical contract.
 
 ### 4.5 User identity, roles, and audit
@@ -126,7 +127,7 @@ Before a workflow is declared complete:
 These are implementation/contract tasks, not reasons to redesign the approved schema:
 
 - Define and test exact reservation and assignment conflict rules.
-- Define visit, reservation, transfer, and alert state-transition matrices.
+- Complete remaining visit, transfer, and alert state-transition matrices; the bed lifecycle matrix is accepted in ADR-005.
 - Add database-level append-only protections for audit/history.
 - Define role names, permission mapping, and department-scope behavior.
 - Confirm canonical department/room seed values and room naming convention.

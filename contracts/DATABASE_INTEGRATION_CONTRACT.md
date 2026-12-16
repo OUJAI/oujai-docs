@@ -62,6 +62,9 @@ The SQL source is maintained in `OUJAI/oujai-data-science/IHODT_database_schema.
 ### 4.5 User identity, roles, and audit
 
 - `app_user` references `role`.
+- **Approved MVP-1 department-scoping decision:** retain department-level access without changing the approved 13-table schema. Seed department-scoped role names `ER_OPERATOR`, `ICU_OPERATOR`, and `GW_OPERATOR`; Backend maps each role to exactly one canonical department (`ER`, `ICU`, `GW`) and enforces that scope server-side on every relevant read and write. A hospital-wide `ADMIN` role is separate and must be explicitly permission-gated.
+- Role names are not a substitute for authorization checks: the Backend must reject unknown role names, derive the actor from the verified token, and never trust a client-supplied department or role.
+- Do not add `assigned_department` or a user-department table without a separately approved schema change.
 - Backend derives actor identity and role from verified authentication context, never from client-supplied actor fields.
 - Passwords are verified against `password_hash`; plaintext passwords are never persisted.
 - `audit_log` records application actions. Database-level append-only enforcement must be implemented and tested; it is not present in the current DDL.
